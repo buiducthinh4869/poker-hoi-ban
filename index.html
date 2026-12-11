@@ -692,7 +692,7 @@ function raiseLabel(){const S=A.S;if(!S||!S.legal)return;const v=+$('#rnum').val
 function setRaise(v){const L=A.S.legal;v=Math.max(L.minTo,Math.min(L.maxTo,Math.round(v)));$('#rng').value=$('#rnum').value=v;raiseLabel()}
 $('#rng').oninput=e=>{$('#rnum').value=e.target.value;raiseLabel()};
 $('#rnum').oninput=raiseLabel;$('#rnum').onchange=e=>setRaise(+e.target.value||0);
-document.querySelector('.pre').onclick=e=>{const b=e.target.closest('button');if(!b||!A.S||!A.S.legal)return;const S=A.S,L=S.legal,me=mySeat(S),p=S.seats[me],k=b.dataset.p;
+document.querySelector('#rz .pre').onclick=e=>{const b=e.target.closest('button');if(!b||!A.S||!A.S.legal)return;const S=A.S,L=S.legal,me=mySeat(S),p=S.seats[me],k=b.dataset.p;
  if(k==='min')setRaise(L.minTo);else if(k==='all')setRaise(L.maxTo);else{const f=+k;setRaise(p.bet+L.toCall+f*(S.pot+L.toCall))}};
 function doAct(type){const S=A.S;if(!S||!S.legal)return;const me=mySeat(S);if(S.toAct!==me)return;ac();
  const d={a:'act',as:S.as,type,to:type==='raise'?+$('#rnum').value:0};
