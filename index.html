@@ -345,6 +345,9 @@ h1 span{color:var(--brass)}
  .extra .ghost{background:var(--room2);color:var(--ink);border:1px solid var(--line)}
  .extra button:disabled{opacity:.45}
  .ex-note{color:#ff8a80;font-size:13.5px}
+ .extra .rdyb{background:linear-gradient(180deg,#8fe0a8,#3fae68);color:#0b2414;min-height:50px;padding:10px 20px;font-size:15.5px;box-shadow:0 4px 0 #1f6a3c;animation:rdyp 1.6s ease-in-out infinite}
+ @keyframes rdyp{50%{box-shadow:0 4px 0 #1f6a3c,0 0 0 6px rgba(127,217,155,.25)}}
+ .seat.rdy .avw::after{content:"✓";position:absolute;right:-4px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:#3fae68;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px #0b1410;z-index:4}
  .rp{right:auto;left:50%;transform:translateX(-50%);z-index:5}
  .rph{display:flex;align-items:center;justify-content:space-between}.rph .xbtn{width:36px;height:36px}
  .rpi{margin:0;color:var(--mute);font-size:13px}
@@ -631,7 +634,7 @@ function render(S){
  for(let i=0;i<10;i++){
   const el=SEATS[i],p=S.seats[i],g=geom(i,base);el.style.left=g.seat[0]+'%';el.style.top=g.seat[1]+'%';BETS[i].style.left=g.bet[0]+'%';BETS[i].style.top=g.bet[1]+'%';
   if(!p){el.className='seat empty';BETS[i].innerHTML='';el.dataset.pid='';continue}
-  el.className='seat'+(g.seat[1]<30?' up':'')+(hasCam(p,i===me)?' cam':'')+(p.k==='bot'?' bot':'')+(i===me?' me':'')+(p.f?' fold':'')+(!p.in?' out':'')+(S.toAct===i?' turn':'')+(winners.has(i)?' win':'');
+  el.className='seat'+(S.res&&S.rdy&&S.rdy.includes(p.id)?' rdy':'')+(g.seat[1]<30?' up':'')+(hasCam(p,i===me)?' cam':'')+(p.k==='bot'?' bot':'')+(i===me?' me':'')+(p.f?' fold':'')+(!p.in?' out':'')+(S.toAct===i?' turn':'')+(winners.has(i)?' win':'');
   if(el.dataset.pid!==p.id){el.dataset.pid=p.id;el.querySelector('.av').innerHTML=avatarOf(p);const ps=el.querySelector('.plate>span');ps.dataset.v=p.st;ps.textContent=''}
   el.querySelector('.plate .nm').textContent=p.n+(p.k==='bot'?'':i===me?' (bạn)':'');
   const mk=(p.mic?'m':'')+(p.cam?'c':'');const md=el.querySelector('.plate .md');if(md.dataset.k!==mk){md.dataset.k=mk;md.innerHTML=(p.mic?MICI:'')}
@@ -664,8 +667,9 @@ function bannerHTML(S){const r=S.res,nm=i=>esc(S.seats[i]?S.seats[i].n:'?');
 function renderStatus(S,me){let t='';
  if(S.street==='idle')t=S.paused?'Bàn đang tạm dừng.':A.role==='host'&&!A.autoStart?'Đợi bạn bè vào rồi bấm “Bắt đầu ván” trong mục Quản lý bàn.':'Đang chờ đủ người chơi…';
  else if(S.toAct>=0&&S.toAct!==me&&S.seats[S.toAct])t=`Đang chờ ${S.seats[S.toAct].n}…`;
- else if(S.res)t='Ván mới bắt đầu sau vài giây.';
+ else if(S.res){const nd=S.need||[],rd=(S.rdy||[]).filter(x=>nd.includes(x));if(!nd.length)t='Ván mới bắt đầu sau vài giây.';else{const wait=nd.filter(x=>!rd.includes(x)).map(x=>(S.seats.find(q=>q&&q.id===x)||{}).n).filter(Boolean);if(!A.rdlEnd||A.rdlHand!==S.hand){A.rdlHand=S.hand;A.rdlEnd=Date.now()+(S.rdl||0)}const sec=Math.max(0,Math.round((A.rdlEnd-Date.now())/1000));t=wait.length?`Sẵn sàng ${rd.length}/${nd.length} · đang chờ ${wait.join(', ')} · tự chơi tiếp sau ${sec}s`:'Mọi người đã sẵn sàng, chia bài…'}}
  $('#status').textContent=t}
+setInterval(()=>{if(A.S&&A.S.res&&A.S.need&&A.S.need.length)renderStatus(A.S,mySeat(A.S))},1000);
 
 /* ---------------- action bar ---------------- */
 function renderBar(S,me){
@@ -677,7 +681,7 @@ function renderBar(S,me){
  $('#acts').classList.toggle('hide',!my);if(!my)rzOpen(false);$('#status').classList.toggle('hide',!!my);
  const ex=[],busy=p&&p.in&&!p.f&&!S.res&&S.street!=='idle';
  if(p&&p.st===0&&!busy)ex.push(p.ln<E.LOAN.max?`<button data-x="borrow">Vay ${fmt(E.LOAN.amount)}</button>`:'<span class="ex-note">Đã vay tối đa 3 khoản</span>');
- if(p&&p.debt>0&&p.st>0)ex.push(`<button data-x="repayOpen" class="ghost"${busy?' disabled title="Trả được khi đã úp bỏ hoặc giữa hai ván"':''}>Trả nợ</button>`);if(p&&p.aw)ex.push('<button data-x="back">Tôi quay lại</button>');
+ if(p&&p.debt>0&&p.st>0)ex.push(`<button data-x="repayOpen" class="ghost"${busy?' disabled title="Trả được khi đã úp bỏ hoặc giữa hai ván"':''}>Trả nợ</button>`);const iNeed=S.need&&S.need.includes(CID),iRdy=S.rdy&&S.rdy.includes(CID);if(iNeed&&!iRdy)ex.push('<button data-x="ready" class="rdyb">Sẵn sàng ván mới</button>');if(p&&p.aw)ex.push('<button data-x="back">Tôi quay lại</button>');
  const exk=ex.join('');if($('#extra').dataset.k!==exk){$('#extra').dataset.k=exk;$('#extra').innerHTML=exk}
  if(!my)return;
  $('#bFold').disabled=false;
@@ -715,6 +719,7 @@ $('#rpX').onclick=()=>repayOpen(false);
 document.querySelector('#rp .pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;const mx=+$('#rpRng').max;$('#rpRng').value=$('#rpNum').value=Math.max(1,Math.floor(mx*+b.dataset.f));rpLabel()};
 $('#rpGo').onclick=()=>{const v=Math.floor(+$('#rpNum').value||0);if(v>0)sendMisc({a:'repay',amt:v});repayOpen(false)};
 addEventListener('keydown',e=>{if(e.target.matches('input:not([type=range]),select,textarea')||$('#acts').classList.contains('hide'))return;const k=e.key.toLowerCase();if(k==='f')$('#bFold').click();else if(k==='c')$('#bCall').click();else if(k==='r'&&!$('#bRaise').classList.contains('hide')){if($('#rz').classList.contains('hide'))$('#bRaise').click();else $('#rzGo').click()}else if(k==='escape')rzOpen(false)});
+addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key.toLowerCase()==='n'){const b=document.querySelector('.rdyb');if(b)b.click()}});
 
 /* ---------------- side panels ---------------- */
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['log','lb','fair','hp'].forEach(t=>$('#t-'+t).classList.toggle('hide',t!==b.dataset.t))};
@@ -829,10 +834,13 @@ async function startHost(online){
 function afterChange(){const g=A.game;while(g.log.length)sys(g.log.shift());hostTick();publish()}
 function arm(fn,ms){A.tmOn=true;A.tm=setTimeout(()=>{A.tmOn=false;fn()},ms)}
 function hostTick(){
- const g=A.game,key=[g.handNo,g.street,g.pending,g.toAct,g.actSeq,A.paused,A.autoStart,g.seats.map(p=>p?p.id+(p.leaving?'L':'')+(p.away?'A':''):'').join()].join('|');
+ const g=A.game,key=[g.handNo,g.street,g.pending,g.toAct,g.actSeq,A.paused,A.autoStart,A.ready?[...A.ready].join():'',g.pending==='hand'?needReady().join():'',g.seats.map(p=>p?p.id+(p.leaving?'L':'')+(p.away?'A':''):'').join()].join('|');
  if(key===A.tickKey&&A.tmOn)return;A.tickKey=key;clearTimeout(A.tm);A.tmOn=false;A.deadline=0;
  if(g.pending==='street'){arm(()=>{g.nextStreet();afterChange()},RM?500:1000);return}
- if(g.pending==='hand'){if(A.endedHand!==g.handNo){A.endedHand=g.handNo;onHandEnd()}arm(newHand,g.result&&g.result.byFold?3200:5200);return}
+ if(g.pending==='hand'){if(A.endedHand!==g.handNo){A.endedHand=g.handNo;A.ready=new Set();A.readyEnd=Date.now()+READY_MS;onHandEnd()}
+  const need=needReady();if(!need.length){arm(newHand,g.result&&g.result.byFold?3200:4500);return}
+  if(need.every(id=>A.ready.has(id))){arm(newHand,900);return}
+  arm(readyTimeout,Math.max(0,A.readyEnd-Date.now()));return}
  if(g.toAct>=0){const i=g.toAct,p=g.seats[i];
   if(p.leaving||p.away){arm(()=>autoAct(i,false),500);return}
   if(p.kind==='bot'){const b=BOTS[p.bot].p;let t=b.think[0]+rand()*(b.think[1]-b.think[0]);if(b.trick&&rand()<.25)t*=2.2;arm(()=>botMove(i),t*A.speed);return}
@@ -840,6 +848,9 @@ function hostTick(){
   return}
  if((g.street==='idle')&&A.autoStart&&!A.paused&&g.canStart())arm(newHand,600);
 }
+const READY_MS=60000;
+function needReady(){const g=A.game,L=E.LOAN;return g.seats.filter(p=>p&&p.kind==='human'&&!p.away&&!p.leaving&&(p.stack>0||p.loans<L.max)).map(p=>p.id)}
+function readyTimeout(){const g=A.game;if(g.pending!=='hand')return;if(A.paused){newHand();return}for(const id of needReady())if(!A.ready.has(id)){const p=g.seats[g.idx(id)];p.away=true;sys(`${p.name} chưa sẵn sàng sau ${READY_MS/1000} giây, tạm chuyển sang vắng mặt.`)}afterChange()}
 async function newHand(){
  const g=A.game;if(A.paused){g.street='idle';g.pending=null;g.result=null;afterChange();return}
  g.seats.forEach((p,i)=>{if(!p||p.kind!=='bot'||p.leaving)return;const b=BOTS[p.bot].p;
@@ -862,12 +873,13 @@ function onHandEnd(){const g=A.game,r=g.result;if(!r)return;const ws=new Set();r
  for(const i of ws)if(g.seats[i]&&g.seats[i].kind!=='bot'){}
 }
 function hostHumanAct(id,d){const g=A.game;const i=g.idx(id);if(i<0||i!==g.toAct||d.as!==g.actSeq)return;const p=g.seats[i];p.timeouts=0;if(!['fold','check','call','raise'].includes(d.type))return;if(g.act(i,{type:d.type,to:+d.to||0}))afterChange()}
-function rejoin(id,name,pid){const g=A.game,i=g.addPlayer({id,name,kind:'human'}),l=A.ledger[id];if(i<0)return;g.seats[i].pid=pid;if(l)Object.assign(g.seats[i],l)}
+function rejoin(id,name,pid){if(A.game.pending==='hand'&&A.readyEnd)A.readyEnd=Math.max(A.readyEnd,Date.now()+20000);const g=A.game,i=g.addPlayer({id,name,kind:'human'}),l=A.ledger[id];if(i<0)return;g.seats[i].pid=pid;if(l)Object.assign(g.seats[i],l)}
 function hostMisc(id,d){const g=A.game,i=g.idx(id),p=i>=0?g.seats[i]:null;
  if(d.a==='chat'&&p){const t=String(d.t||'').replace(/\s+/g,' ').trim().slice(0,140);if(t)chatPush({sid:id,n:p.name,t})}
  else if(d.a==='borrow'&&p){if(!g.borrow(i))return}
  else if(d.a==='repay'&&p){if(!g.repay(i,Math.floor(+d.amt||0)))return}
- else if(d.a==='back'&&p){p.away=false;p.timeouts=0}
+ else if(d.a==='back'&&p){p.away=false;p.timeouts=0;if(g.pending==='hand'&&A.ready)A.ready.add(id)}
+ else if(d.a==='ready'&&p){if(g.pending!=='hand'||!A.ready||A.ready.has(id))return;A.ready.add(id)}
  else if(d.a==='media'&&p){p.mic=!!d.mic;p.cam=!!d.cam}
  else if(d.a==='leave'&&p){g.removePlayer(id);sys(`${p.name} rời bàn`)}
  else return;afterChange()}
@@ -875,7 +887,7 @@ function pubState(){const g=A.game,sumB=g.seats.reduce((a,p)=>a+(p?p.bet:0),0);
  return{v:++A.seq,hs:A.hs,hand:g.handNo,street:g.pending==='hand'?'done':g.street,board:g.board.slice(),pot:g.pot+sumB,button:g.handNo?g.button:-1,toAct:g.pending?-1:g.toAct,as:g.actSeq,cb:g.currentBet,
   legal:g.toAct>=0&&!g.pending?g.legal(g.toAct):null,tl:A.deadline?Math.max(0,A.deadline-Date.now()):0,paused:A.paused,
   seats:g.seats.map(p=>p&&{id:p.id,n:p.name,k:p.kind,b:p.bot,st:p.stack,bet:p.bet,in:p.inHand,f:p.folded,ai:p.allIn,l:p.last,aw:p.away,bi:p.buyins,debt:p.debt,ln:p.loans,pid:p.pid||null,mic:!!p.mic,cam:!!p.cam,c:p.inHand?(p.shown?p.hole.slice():2):0}),
-  res:g.result,commit:A.commit,reveal:A.reveal,chat:A.chat.slice(-50)}}
+  res:g.result,commit:A.commit,reveal:A.reveal,chat:A.chat.slice(-50),rdy:g.pending==='hand'&&A.ready?[...A.ready]:null,need:g.pending==='hand'?needReady():null,rdl:g.pending==='hand'&&A.readyEnd?Math.max(0,A.readyEnd-Date.now()):0}}
 let lastMsg=null;
 async function publish(){const g=A.game;if(!g.handLive())for(const p of g.seats)if(p&&p.kind==='human')A.ledger[p.id]={stack:p.stack,buyins:p.buyins,debt:p.debt,loans:p.loans,dh:p.dh};const S=pubState();const me=g.idx(CID);A.myHole=me>=0&&g.seats[me].inHand?g.seats[me].hole.slice():[];applyState(S);
  if(!A.net)return;const priv={};
