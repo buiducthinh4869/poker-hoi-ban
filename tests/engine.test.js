@@ -75,3 +75,11 @@ console.log(fails?'FAILURES '+fails:'ALL TESTS PASSED');
  const C=g.toAct;g.seats[C].stack=210;g.act(C,{type:'raise',to:999});const D=g.toAct;g.act(D,{type:'call'});
  const L=g.legal(g.toAct);console.log('reopen check: toAct is A',g.toAct===A,'can raise',L.raise);ok(g.toAct===A&&L.raise,'cumulative short all-ins reopen');}
 console.log(fails?'FAILURES '+fails:'ALL TESTS PASSED (incl. reopen)');
+{const g=new Game();['a','b'].forEach(x=>g.addPlayer({id:x,name:x}));const a=g.seats[0];a.stack=0;
+ ok(g.borrow(0)&&a.stack===10000&&a.debt===10000&&a.loans===1,'borrow');ok(!g.borrow(0),'no borrow with money');
+ for(let h=0;h<10;h++){g.startHand();while(g.pending!=='hand'){if(g.pending==='street'){g.nextStreet();continue}const i=g.toAct,L=g.legal(i);g.act(i,{type:L.check?'check':'fold'})}}
+ ok(a.debt===10200,'interest 2% after 10 hands: '+a.debt);
+ const s0=a.stack;ok(g.repay(0,500)===500&&a.debt===9700&&a.stack===s0-500,'partial repay');
+ a.stack=0;a.loans=3;ok(!g.borrow(0),'max 3 loans');
+ a.stack=50000;g.repay(0,1e9);ok(a.debt===0&&a.loans===0,'full repay resets');}
+console.log(fails?'FAILURES '+fails:'ALL TESTS PASSED (incl. loans)');
