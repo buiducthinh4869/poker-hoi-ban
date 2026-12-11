@@ -73,7 +73,7 @@ h1 span{color:var(--brass)}
    </div>
    <div id="pBots">
     <div class="bots" id="bots"></div>
-    <p id="bdesc">Chạm vào một bot để chọn hoặc bỏ chọn.</p>
+    <p id="bdesc">Chạm vào một bot để chọn hoặc bỏ chọn. Mỗi bot có chiến thuật và tính cách riêng, bạn tự khám phá khi chơi nhé.</p>
     <p class="sel" id="selc"></p>
    </div>
    <label class="fld hide" id="pJoin">Mã phòng<input id="code" maxlength="5" autocomplete="off" placeholder="5 ký tự, ví dụ K7MQ2" style="text-transform:uppercase;letter-spacing:.2em"></label>
@@ -367,12 +367,12 @@ if(pc){mode='join';$('#code').value=pc.toUpperCase().slice(0,5)}
 function lobbyUI(){
  document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===mode));
  $('#pBots').classList.toggle('hide',mode==='join');$('#pJoin').classList.toggle('hide',mode!=='join');
- $('#bots').innerHTML=BOT_KEYS.map(k=>{const b=BOTS[k];return `<button class="bt" data-k="${k}" aria-pressed="${sel.has(k)}">${face(b.look)}<span><b>${esc(b.name)}</b><small>${esc(b.style)}</small></span></button>`}).join('');
+ $('#bots').innerHTML=BOT_KEYS.map(k=>{const b=BOTS[k];return `<button class="bt" data-k="${k}" aria-pressed="${sel.has(k)}">${face(b.look)}<span><b>${esc(b.name)}</b><small>Bot</small></span></button>`}).join('');
  $('#selc').textContent=`Bàn: bạn + ${sel.size} bot`+(mode==='host'?` · còn ${9-sel.size} ghế cho bạn bè`:'');
  $('#goBtn').textContent=mode==='solo'?'Vào bàn':mode==='host'?'Mở phòng':'Vào phòng';
 }
 document.querySelector('.modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;if(mode==='host'&&sel.size>4){[...sel].slice(4).forEach(k=>sel.delete(k))}lobbyUI()};
-$('#bots').onclick=e=>{const b=e.target.closest('.bt');if(!b)return;const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<9)sel.add(k);$('#bdesc').textContent=BOTS[k].name+': '+BOTS[k].desc;lobbyUI()};
+$('#bots').onclick=e=>{const b=e.target.closest('.bt');if(!b)return;const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<9)sel.add(k);lobbyUI()};
 (function heroArt(){const cs=[33,37,41,45,49];$('#fan').innerHTML=cs.map((c,i)=>cardHTML(c).replace('class="card','style="transform:rotate('+((i-2)*13)+'deg);animation-delay:'+(i*.08)+'s" class="card')).join('');$('#hchips').innerHTML=['#d8433b','#2f6fd6','#222','#2b9a52','#e3c07a'].map(c=>`<div class="chip" style="--c:${c}"></div>`).join('')})();
 lobbyUI();
 $('#goBtn').onclick=async()=>{
@@ -519,7 +519,7 @@ function chatPush(m){m.id=++A.chatId;m.at=Date.now();A.chat.push(m);if(A.chat.le
 const sys=t=>chatPush({sys:true,t});
 function say(p,key,prob){const b=BOTS[p.bot];if(!b)return;const ls=b.lines[key];if(!ls||!ls.length)return;if(rand()>(prob??b.p.chat))return;chatPush({sid:p.id,n:p.name,t:ls[randInt(ls.length)]})}
 function addBot(k){const g=A.game;if(g.seats.some(p=>p&&p.bot===k&&!p.leaving))return false;const i=g.addPlayer({id:'bot-'+k,name:BOTS[k].name,kind:'bot',bot:k});if(i<0)return false;A.mem['bot-'+k]=A.mem['bot-'+k]||{tilt:0};return true}
-function fillAddSel(){const g=A.game;if(!g){return}const free=BOT_KEYS.filter(k=>!g.seats.some(p=>p&&p.bot===k&&!p.leaving));$('#addSel').innerHTML=free.length?free.map(k=>`<option value="${k}">${esc(BOTS[k].name)} · ${esc(BOTS[k].style)}</option>`).join(''):'<option value="">Không còn bot</option>'}
+function fillAddSel(){const g=A.game;if(!g){return}const free=BOT_KEYS.filter(k=>!g.seats.some(p=>p&&p.bot===k&&!p.leaving));$('#addSel').innerHTML=free.length?free.map(k=>`<option value="${k}">${esc(BOTS[k].name)}</option>`).join(''):'<option value="">Không còn bot</option>'}
 $('#addBtn').onclick=()=>{const k=$('#addSel').value;if(!k)return;if(!addBot(k)){toast('Bàn đã đủ 10 người.');return}const p=A.game.seats.find(x=>x&&x.bot===k);say(p,'greet',1);fillAddSel();afterChange()};
 function kickSeat(i){const g=A.game;if(!g||A.role==='client')return;const p=g.seats[i];if(!p||p.kind!=='bot')return;g.removePlayer(p.id);fillAddSel();afterChange()}
 $('#startBtn').onclick=()=>{if(!A.game)return;A.autoStart=true;A.paused=false;$('#pauseBtn').textContent='Tạm dừng sau ván này';if(A.game.street==='idle'||A.game.street==='done'||A.game.street==='showdown')afterChange()};

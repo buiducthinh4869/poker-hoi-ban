@@ -3,7 +3,7 @@
 Texas Hold'em no-limit cho tối đa 10 người, chạy hoàn toàn trên trình duyệt (GitHub Pages, không cần máy chủ riêng).
 
 - Mỗi người vào bàn với 10.000 USD tiền ảo, mù nhỏ 5, mù lớn 10. Hết tiền thì nạp lại 10.000 (bảng tiền tính lãi/lỗ theo tổng tiền đã nạp).
-- **Chơi với bot**: 9 bot, mỗi bot một bộ tham số chiến thuật và tính cách (duy lý, chặt, hung hăng, trạm gọi, trêu đùa cảm xúc, dễ cay cú, nhút nhát, bluff nhiều tầng...).
+- **Chơi với bot**: 9 bot, mỗi bot một bộ tham số chiến thuật và tính cách riêng. Giao diện không ghi tính cách; người chơi tự khám phá (tham số nằm trong `engine.js`).
 - **Mở phòng / Vào phòng**: chủ phòng giữ ván, bạn bè vào bằng mã 5 ký tự hoặc link `?room=MÃ`. Kết nối WebRTC qua PeerJS.
 - **Công bằng**: bộ bài xáo lại mỗi ván bằng Fisher–Yates với `crypto.getRandomValues` (loại bỏ sai lệch modulo). Mã băm SHA-256 của bộ bài công bố trước khi chia, bộ bài công bố sau ván để kiểm tra. Bot chỉ thấy bài của nó và lá chung. Bài tẩy của mỗi người chơi online được mã hoá AES-GCM riêng (khoá ECDH), người khác không đọc được.
 
