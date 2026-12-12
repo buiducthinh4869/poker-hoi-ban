@@ -837,7 +837,7 @@ function hostTick(){
  const g=A.game,key=[g.handNo,g.street,g.pending,g.toAct,g.actSeq,A.paused,A.autoStart,A.ready?[...A.ready].join():'',g.pending==='hand'?needReady().join():'',g.seats.map(p=>p?p.id+(p.leaving?'L':'')+(p.away?'A':''):'').join()].join('|');
  if(key===A.tickKey&&A.tmOn)return;A.tickKey=key;clearTimeout(A.tm);A.tmOn=false;A.deadline=0;
  if(g.pending==='street'){arm(()=>{g.nextStreet();afterChange()},RM?500:1000);return}
- if(g.pending==='hand'){if(A.endedHand!==g.handNo){A.endedHand=g.handNo;A.ready=new Set();A.readyEnd=Date.now()+READY_MS;onHandEnd()}
+ if(g.pending==='hand'){if(A.endedHand!==g.handNo){A.endedHand=g.handNo;A.readyEnd=Date.now()+READY_MS;onHandEnd()}
   const need=needReady();if(!need.length){arm(newHand,g.result&&g.result.byFold?3200:4500);return}
   if(need.every(id=>A.ready.has(id))){arm(newHand,900);return}
   arm(readyTimeout,Math.max(0,A.readyEnd-Date.now()));return}
@@ -857,6 +857,7 @@ async function newHand(){
   if(p.debt>0&&p.stack>0){const keep=E.LOAN.amount,want=b.repay==='smart'?(p.stack>keep*1.2?p.stack-keep:0):(p.stack>p.debt*3?p.debt:0);if(want>0&&g.repay(i,want))say(p,'repay',.7)}
   if(p.stack===0){if(g.borrow(i))say(p,'borrow',.9);else{sys(`${p.name} cháy túi, hết hạn mức vay và rời bàn.`);say(p,'broke',1);g.removePlayer(p.id);fillAddSel()}}});
  if(A.S&&A.commit&&g.src&&g.handNo)A.reveal={h:g.handNo,src:g.src,hash:A.commit};
+ A.ready=new Set();A.readyEnd=0;
  const ok=g.startHand();
  if(ok){A.commit=await sha256(g.src);for(const p of g.seats)if(p)p._start=p.stack+p.total}
  afterChange();
